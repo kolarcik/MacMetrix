@@ -198,13 +198,25 @@ struct MetricDetailView: View {
             DetailRow("Zápis", Fmt.rate(s.diskWrite), dot: .indigo)
             DetailRow("Přečteno od startu", s.diskReadTotal.map(Fmt.bytes) ?? "–")
             DetailRow("Zapsáno od startu", s.diskWriteTotal.map(Fmt.bytes) ?? "–")
-            Button {
-                MenuBarWindows.closeAll()
-                NSApp.activate(ignoringOtherApps: true)
-                openWindow(id: "cleanup")
-            } label: {
-                Label("Uvolnit místo na disku…", systemImage: "sparkles")
-                    .frame(maxWidth: .infinity)
+            HStack {
+                Button {
+                    MenuBarWindows.closeAll()
+                    NSApp.activate(ignoringOtherApps: true)
+                    openWindow(id: "diskusage")
+                } label: {
+                    Label("Co zabírá místo…", systemImage: "square.grid.3x3.square")
+                        .frame(maxWidth: .infinity)
+                }
+                .help("Analýza disku se stromovou mapou složek a souborů")
+                Button {
+                    MenuBarWindows.closeAll()
+                    NSApp.activate(ignoringOtherApps: true)
+                    openWindow(id: "cleanup")
+                } label: {
+                    Label("Uvolnit místo…", systemImage: "sparkles")
+                        .frame(maxWidth: .infinity)
+                }
+                .help("Průvodce úklidem cache a mezivýsledků buildů")
             }
             .controlSize(.large)
             .padding(.top, 4)

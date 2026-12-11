@@ -52,6 +52,11 @@ system language (or the per-app language in *System Settings → General → Lan
   SPM/CocoaPods/NuGet/npm/Homebrew/Gradle caches, bin/obj and .build folders in projects, old
   temporary files and logs. It shows the sizes first and lets you pick categories; files can be
   deleted permanently or moved to the Trash.
+- **Disk analysis** – what takes up the space in your home folder, on a volume or in any folder,
+  as a treemap and a list sorted by size. Tiles are colored by file kind (folders by the kind
+  taking most space inside them); double-click opens a folder, the context menu reveals an item
+  in Finder or moves it to the Trash. For a whole volume, space the scan can't reach (the system
+  volume, snapshots, protected folders) is shown as one tile.
 - **Battery** (MacBook only) – charge, state and time remaining, system power draw, health,
   cycle count and battery temperature. On Macs without a battery the indicator is hidden.
 - **Desktop widgets** (small / medium / large) with the history of the last hour.

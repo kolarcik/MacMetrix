@@ -169,6 +169,11 @@ struct MacMetrixApp: App {
         }
         .defaultSize(width: 680, height: 640)
 
+        Window("Analýza disku", id: "diskusage") {
+            DiskUsageView()
+        }
+        .defaultSize(width: 1180, height: 760)
+
         Window("O aplikaci MacMetrix", id: "about") {
             AboutView()
         }

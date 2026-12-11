@@ -452,6 +452,7 @@ private struct FilesTab: View {
 // MARK: - Disk
 
 private struct DiskTab: View {
+    @Environment(\.openWindow) private var openWindow
     @ObservedObject var monitor: ResourceMonitor
     var filter: Set<Int32>
     var search: String
@@ -548,6 +549,10 @@ private struct DiskTab: View {
                         // Trailing "/": /Volumes/USB must not also match /Volumes/USB 2.
                         Button("Kdo svazek používá") { showFiles(v.mountPoint + "/") }
                             .disabled(v.mountPoint == "/")
+                        Button("Analyzovat obsazení") {
+                            DiskUsageModel.shared.scan(.volume(at: v.mountPoint))
+                            openWindow(id: "diskusage")
+                        }
                         Button("Zobrazit ve Finderu") {
                             NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: v.mountPoint)])
                         }
