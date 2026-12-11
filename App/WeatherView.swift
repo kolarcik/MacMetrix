@@ -1,8 +1,8 @@
 import SceneKit
 import SwiftUI
 
-/// Popover of the Digital Weather status item: an animated 3D landscape with a MacBook on a floating
-/// island, the current weather and what it is made of.
+/// Popover of the Digital Weather status item: an abstract nebula of particles that follows the load,
+/// the current weather and what it is made of.
 struct WeatherDetailView: View {
     @EnvironmentObject var store: MonitorStore
 
@@ -16,14 +16,14 @@ struct WeatherDetailView: View {
                 .frame(height: 230)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.separator))
-            SectionHeader("Z čeho se počasí skládá")
-            ingredient("Slunce · procesor", symbol: "sun.max.fill", color: .orange, value: r.heat,
+            SectionHeader("Z čeho se mlhovina skládá")
+            ingredient("Žár · procesor", symbol: "flame.fill", color: .orange, value: r.heat,
                        text: Fmt.percent(r.cpu) + (r.cpuTemp.map { " · " + Fmt.temp($0) } ?? ""))
-            ingredient("Mraky · paměť", symbol: "cloud.fill", color: .gray, value: r.clouds,
+            ingredient("Hustota · paměť", symbol: "aqi.medium", color: .purple, value: r.clouds,
                        text: Fmt.percent(r.memTotal > 0 ? Double(r.memUsed) / Double(r.memTotal) : 0) + " · " + Fmt.gb(r.memUsed))
-            ingredient("Déšť · disk", symbol: "drop.fill", color: .blue, value: r.rain, text: Fmt.rate(r.diskRate))
-            ingredient("Vítr · síť", symbol: "wind", color: .teal, value: r.wind, text: Fmt.rate(r.netRate))
-            Text("Průměr za posledních \(Int(WeatherReading.window)) s. Krajinou otočíš tažením myši.")
+            ingredient("Jiskry · disk", symbol: "sparkles", color: .blue, value: r.rain, text: Fmt.rate(r.diskRate))
+            ingredient("Vlnění · síť", symbol: "water.waves", color: .teal, value: r.wind, text: Fmt.rate(r.netRate))
+            Text("Průměr za posledních \(Int(WeatherReading.window)) s. Mlhovinou otočíš tažením myši.")
                 .font(.caption).foregroundStyle(.secondary)
             Divider().padding(.top, 2)
             PopoverFooter()
@@ -34,9 +34,9 @@ struct WeatherDetailView: View {
 
     private func header(_ r: WeatherReading) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: r.condition.symbol)
-                .symbolRenderingMode(.multicolor)
-                .font(.system(size: 30))
+            Image(systemName: r.condition.nebulaSymbol)
+                .foregroundStyle(r.condition.nebulaColor.gradient)
+                .font(.system(size: 28))
                 .frame(width: 40)
             VStack(alignment: .leading, spacing: 1) {
                 Text(r.condition.title).font(.headline)
@@ -67,7 +67,7 @@ struct WeatherDetailView: View {
     }
 }
 
-// MARK: - 3D scene
+// MARK: - Nebula
 
 private struct WeatherSceneView: NSViewRepresentable {
     var reading: WeatherReading
@@ -81,12 +81,10 @@ private struct WeatherSceneView: NSViewRepresentable {
         view.delegate = context.coordinator
         view.isPlaying = true
         view.preferredFramesPerSecond = 30
-        view.antialiasingMode = .multisampling4X
+        view.antialiasingMode = .multisampling2X
         view.allowsCameraControl = true
         view.defaultCameraController.interactionMode = .orbitTurntable
-        view.defaultCameraController.minimumVerticalAngle = -5
-        view.defaultCameraController.maximumVerticalAngle = 40
-        view.backgroundColor = .clear
+        view.backgroundColor = .black
         context.coordinator.apply(reading, animated: false)
         return view
     }
@@ -96,52 +94,47 @@ private struct WeatherSceneView: NSViewRepresentable {
     }
 }
 
-/// Builds the landscape from plain shapes and turns a `WeatherReading` into sun, clouds, rain, wind and lightning.
+/// An abstract picture of the load: a glowing core inside a nebula of particles.
+///
+/// - CPU (heat): how fast the nebula swirls, its colour from cold blue through violet to glowing orange,
+///   and how fast the core beats.
+/// - Memory (clouds): how dense the nebula is and how big its particles are.
+/// - Disk (rain): sparks shooting out of the core.
+/// - Network (wind): turbulence rippling the nebula.
+/// - Storm: the core flares now and then.
 final class WeatherScene: NSObject, SCNSceneRendererDelegate {
     let scene = SCNScene()
     let camera = SCNNode()
 
-    private let island = SCNNode()
-    private let sun = SCNNode()
-    private let sunHalo = SCNNode()
-    private let sunLight = SCNNode()
-    private let ambient = SCNNode()
-    private let flashLight = SCNNode()
-    private let display = SCNMaterial()
-    private var clouds: [SCNNode] = []
-    private var cloudMaterial = SCNMaterial()
-    private var trees: [SCNNode] = []
-    private let rain = SCNParticleSystem()
-    private let bolt = SCNNode()
-    /// The grass, which stops the raindrops.
-    private var ground: SCNNode?
-
-    private let floater = SCNNode()
-    private let steam = SCNParticleSystem()
+    private let pivot = SCNNode()
+    private let core = SCNNode()
+    private let coreHalo = SCNNode()
+    private let coreLight = SCNNode()
+    private let nebula = SCNParticleSystem()
+    private let dust = SCNParticleSystem()
+    private let sparks = SCNParticleSystem()
+    /// Layers that carry the particles round: the inner one turns faster, like a small galaxy.
+    private let nebulaLayer = SCNNode()
+    private let dustLayer = SCNNode()
+    private let turbulence = SCNPhysicsField.noiseField(smoothness: 0.7, animationSpeed: 0.8)
 
     /// What the render thread eases the scene toward. Written on the main thread, read every frame.
     private struct Targets {
-        var wind = 0.0
-        var heat = 0.0
+        var heat = 0.0, clouds = 0.0, rain = 0.0, wind = 0.0
         var storm = false
-        var sky = SIMD3<Double>(0.42, 0.68, 0.95)
-        var cloudsShown = 0
     }
     private let lock = NSLock()
     private var targets = Targets()
 
-    // Render thread only.
-    private var sky = SIMD3<Double>(0.42, 0.68, 0.95)
-    private var cloudVisibility: [Double] = []
-    private var nextFlash: TimeInterval = 0
-    private var flashUntil: TimeInterval = 0
+    // Render thread only: the eased values.
+    private var eased = Targets()
     private var lastTime: TimeInterval?
     private var hasRendered = false
-
+    private var beat = 0.0
+    private var spin = 0.0
+    private var nextFlare: TimeInterval = 0
+    private var flareUntil: TimeInterval = 0
     private var current: WeatherReading?
-
-    private static let cloudCount = 7
-    private static let cloudSpan: Float = 3.6
 
     override init() {
         super.init()
@@ -151,361 +144,157 @@ final class WeatherScene: NSObject, SCNSceneRendererDelegate {
     // MARK: Building
 
     private func build() {
+        scene.background.contents = NSColor.black
+
         let cam = SCNCamera()
-        cam.fieldOfView = 38
-        cam.wantsHDR = false
+        cam.fieldOfView = 42
+        cam.wantsHDR = true
+        cam.bloomIntensity = 0.7
+        cam.bloomThreshold = 0.75
+        cam.bloomBlurRadius = 8
         camera.camera = cam
-        camera.position = SCNVector3(0, 2.3, 7.2)
-        camera.look(at: SCNVector3(0, 0.9, 0))
+        camera.position = SCNVector3(0, 0.9, 6.6)
+        camera.look(at: SCNVector3(0, 0, 0))
         scene.rootNode.addChildNode(camera)
 
-        // Lights: the sun's directional light, a soft ambient fill, and a flash for lightning.
-        let sl = SCNLight()
-        sl.type = .directional
-        sl.castsShadow = true
-        sl.shadowMode = .forward
-        sl.shadowMapSize = CGSize(width: 1024, height: 1024)
-        sl.shadowSampleCount = 8
-        sl.shadowRadius = 4
-        sl.shadowColor = NSColor.black.withAlphaComponent(0.35)
-        sunLight.light = sl
-        sunLight.eulerAngles = SCNVector3(-0.9, -0.6, 0)
-        scene.rootNode.addChildNode(sunLight)
+        // Everything turns slowly, so even an idle Mac shows a living picture.
+        pivot.eulerAngles = SCNVector3(0.35, 0, 0.12)
+        pivot.runAction(.repeatForever(.rotateBy(x: 0, y: .pi * 2, z: 0, duration: 70)))
+        scene.rootNode.addChildNode(pivot)
 
-        let al = SCNLight()
-        al.type = .ambient
-        ambient.light = al
-        scene.rootNode.addChildNode(ambient)
-
-        let fl = SCNLight()
-        fl.type = .omni
-        fl.color = NSColor(srgbRed: 0.8, green: 0.85, blue: 1, alpha: 1)
-        fl.intensity = 0
-        flashLight.light = fl
-        flashLight.position = SCNVector3(0, 3, 1)
-        scene.rootNode.addChildNode(flashLight)
-
-        buildIsland()
-        buildMacBook()
-        buildTrees()
-        buildSun()
-        buildClouds()
-        buildRain()
-        buildBolt()
-
-        // The island turns slowly and bobs up and down, like it floats.
-        island.runAction(.repeatForever(.rotateBy(x: 0, y: .pi * 2, z: 0, duration: 90)))
-        let up = SCNAction.moveBy(x: 0, y: 0.07, z: 0, duration: 2.8)
-        up.timingMode = .easeInEaseOut
-        floater.runAction(.repeatForever(.sequence([up, up.reversed()])))
-        floater.addChildNode(island)
-        scene.rootNode.addChildNode(floater)
+        buildCore()
+        buildNebula()
+        buildSparks()
+        buildFields()
     }
 
-    private static func material(_ color: NSColor, roughness: CGFloat = 0.8, metalness: CGFloat = 0) -> SCNMaterial {
-        let m = SCNMaterial()
-        m.lightingModel = .physicallyBased
-        m.diffuse.contents = color
-        m.roughness.contents = roughness
-        m.metalness.contents = metalness
-        return m
-    }
-
-    private func buildIsland() {
-        let grass = SCNCylinder(radius: 2.1, height: 0.22)
-        grass.radialSegmentCount = 64
-        grass.materials = [Self.material(NSColor(srgbRed: 0.36, green: 0.66, blue: 0.32, alpha: 1))]
-        let top = SCNNode(geometry: grass)
-        island.addChildNode(top)
-        ground = top
-
-        let soil = SCNCone(topRadius: 2.08, bottomRadius: 0.25, height: 1.5)
-        soil.radialSegmentCount = 48
-        soil.materials = [Self.material(NSColor(srgbRed: 0.45, green: 0.32, blue: 0.22, alpha: 1))]
-        let rock = SCNNode(geometry: soil)
-        rock.position = SCNVector3(0, -0.86, 0)
-        island.addChildNode(rock)
-
-        // A few stones on the grass.
-        for (x, z, r) in [(1.3, 0.9, 0.12), (-1.5, 0.4, 0.09), (0.7, -1.4, 0.1)] as [(CGFloat, CGFloat, CGFloat)] {
-            let s = SCNNode(geometry: SCNSphere(radius: r))
-            s.geometry?.materials = [Self.material(.gray)]
-            s.position = SCNVector3(x, 0.11, z)
-            s.scale = SCNVector3(1.3, 0.7, 1)
-            island.addChildNode(s)
-        }
-    }
-
-    private func buildMacBook() {
-        let mac = SCNNode()
-        let aluminium = Self.material(NSColor(srgbRed: 0.78, green: 0.79, blue: 0.81, alpha: 1), roughness: 0.35, metalness: 0.8)
-
-        let base = SCNNode(geometry: SCNBox(width: 1.1, height: 0.05, length: 0.76, chamferRadius: 0.025))
-        base.geometry?.materials = [aluminium]
-        base.position = SCNVector3(0, 0.025, 0)
-        mac.addChildNode(base)
-
-        let keyboard = SCNNode(geometry: SCNBox(width: 0.92, height: 0.004, length: 0.34, chamferRadius: 0.01))
-        keyboard.geometry?.materials = [Self.material(NSColor(white: 0.15, alpha: 1))]
-        keyboard.position = SCNVector3(0, 0.051, -0.08)
-        mac.addChildNode(keyboard)
-
-        // The lid turns around its hinge at the back edge of the base.
-        let hinge = SCNNode()
-        hinge.position = SCNVector3(0, 0.05, -0.38)
-        hinge.eulerAngles = SCNVector3(-0.28, 0, 0)
-        mac.addChildNode(hinge)
-        let lid = SCNNode(geometry: SCNBox(width: 1.1, height: 0.72, length: 0.03, chamferRadius: 0.02))
-        lid.geometry?.materials = [aluminium]
-        lid.position = SCNVector3(0, 0.36, -0.015)
-        hinge.addChildNode(lid)
-
-        display.lightingModel = .constant
-        display.diffuse.contents = NSColor.black
-        display.emission.contents = NSColor.systemBlue
-        let screen = SCNNode(geometry: SCNPlane(width: 1.0, height: 0.62))
-        screen.geometry?.materials = [display]
-        screen.position = SCNVector3(0, 0.37, 0.002)
-        hinge.addChildNode(screen)
-
-        // Steam rising from a hot MacBook.
-        steam.particleImage = Self.puffImage
-        steam.birthRate = 0
-        steam.particleLifeSpan = 1.8
-        steam.particleLifeSpanVariation = 0.4
-        steam.emitterShape = SCNBox(width: 0.8, height: 0.01, length: 0.3, chamferRadius: 0)
-        steam.birthLocation = .volume
-        steam.emittingDirection = SCNVector3(0, 1, 0)
-        steam.spreadingAngle = 14
-        steam.particleVelocity = 0.38
-        steam.particleVelocityVariation = 0.12
-        steam.particleSize = 0.16
-        steam.particleSizeVariation = 0.06
-        steam.particleColor = NSColor(white: 1, alpha: 0.32)
-        steam.blendMode = .alpha
-        steam.isLightingEnabled = false
-        steam.propertyControllers = [
-            .opacity: SCNParticlePropertyController(animation: {
-                let fade = CAKeyframeAnimation()
-                fade.values = [0, 1, 0]
-                fade.keyTimes = [0, 0.2, 1]
-                return fade
-            }()),
-        ]
-        let vent = SCNNode()
-        vent.position = SCNVector3(0, 0.08, -0.05)
-        vent.addParticleSystem(steam)
-        mac.addChildNode(vent)
-
-        mac.position = SCNVector3(0, 0.11, 0.35)
-        mac.eulerAngles = SCNVector3(0, -0.25, 0)
-        island.addChildNode(mac)
-    }
-
-    private func buildTrees() {
-        let trunkMat = Self.material(NSColor(srgbRed: 0.42, green: 0.28, blue: 0.18, alpha: 1))
-        let crownMat = Self.material(NSColor(srgbRed: 0.18, green: 0.48, blue: 0.26, alpha: 1))
-        let spots: [(CGFloat, CGFloat, CGFloat)] = [(-1.35, -0.75, 1.0), (-0.75, -1.45, 0.8), (1.45, -0.55, 0.9),
-                                                    (1.0, -1.35, 1.15), (-1.6, 0.6, 0.7)]
-        for (x, z, s) in spots {
-            // Pivot at the foot of the trunk, so swaying bends the tree from the ground.
-            let tree = SCNNode()
-            tree.position = SCNVector3(x, 0.11, z)
-            tree.scale = SCNVector3(s, s, s)
-            let trunk = SCNNode(geometry: SCNCylinder(radius: 0.06, height: 0.4))
-            trunk.geometry?.materials = [trunkMat]
-            trunk.position = SCNVector3(0, 0.2, 0)
-            tree.addChildNode(trunk)
-            for (i, (r, h)) in [(0.34, 0.55), (0.27, 0.45), (0.19, 0.38)].enumerated() {
-                let crown = SCNNode(geometry: SCNCone(topRadius: 0, bottomRadius: r, height: h))
-                crown.geometry?.materials = [crownMat]
-                crown.position = SCNVector3(0, 0.55 + CGFloat(i) * 0.24, 0)
-                tree.addChildNode(crown)
-            }
-            island.addChildNode(tree)
-            trees.append(tree)
-        }
-    }
-
-    private func buildSun() {
-        let core = SCNSphere(radius: 0.42)
+    private func buildCore() {
         let m = SCNMaterial()
         m.lightingModel = .constant
-        m.diffuse.contents = NSColor.systemYellow
-        core.materials = [m]
-        sun.geometry = core
-        sun.position = SCNVector3(-2.3, 2.8, -2.5)
+        m.diffuse.contents = NSColor.white
+        m.emission.contents = NSColor.white
+        let sphere = SCNSphere(radius: 0.16)
+        sphere.segmentCount = 32
+        sphere.materials = [m]
+        core.geometry = sphere
+        pivot.addChildNode(core)
 
-        let plane = SCNPlane(width: 2.4, height: 2.4)
+        let plane = SCNPlane(width: 1.6, height: 1.6)
         let hm = SCNMaterial()
         hm.lightingModel = .constant
-        hm.diffuse.contents = Self.haloImage
+        hm.diffuse.contents = Self.glowImage
         hm.blendMode = .add
         hm.writesToDepthBuffer = false
         plane.materials = [hm]
-        sunHalo.geometry = plane
-        sunHalo.constraints = [SCNBillboardConstraint()]
-        sun.addChildNode(sunHalo)
-        scene.rootNode.addChildNode(sun)
+        coreHalo.geometry = plane
+        coreHalo.constraints = [SCNBillboardConstraint()]
+        core.addChildNode(coreHalo)
+
+        let light = SCNLight()
+        light.type = .omni
+        light.intensity = 0
+        coreLight.light = light
+        core.addChildNode(coreLight)
     }
 
-    private func buildClouds() {
-        cloudMaterial = Self.material(.white, roughness: 1)
-        cloudMaterial.transparency = 1
-        let puffs: [(Float, Float, Float, CGFloat)] = [(0, 0, 0, 0.34), (0.32, -0.04, 0.05, 0.26), (-0.3, -0.06, 0, 0.25),
-                                                       (0.12, 0.17, -0.04, 0.24), (-0.14, 0.1, 0.12, 0.2)]
-        for i in 0..<Self.cloudCount {
-            let cloud = SCNNode()
-            for (x, y, z, r) in puffs {
-                let p = SCNNode(geometry: SCNSphere(radius: r))
-                p.geometry?.materials = [cloudMaterial]
-                p.position = SCNVector3(x, y, z)
-                cloud.addChildNode(p)
-            }
-            let t = Float(i) / Float(Self.cloudCount)
-            cloud.position = SCNVector3(-Self.cloudSpan + 2 * Self.cloudSpan * t, 2.4 + 0.25 * sin(Float(i) * 2.1),
-                                        -0.9 + 1.6 * Float((i * 3) % Self.cloudCount) / Float(Self.cloudCount))
-            let s = 0.8 + 0.35 * Float((i * 5) % 3)
-            cloud.scale = SCNVector3(s, s * 0.85, s)
-            cloud.opacity = 0
-            scene.rootNode.addChildNode(cloud)
-            clouds.append(cloud)
-        }
+    private func buildNebula() {
+        // The nebula itself: big soft puffs, added together so dense parts glow.
+        nebula.particleImage = Self.glowImage
+        // A flattened disc, so the swirl reads like a small galaxy.
+        nebula.emitterShape = SCNCylinder(radius: 1.7, height: 0.6)
+        nebula.birthLocation = .volume
+        nebula.birthRate = 120
+        nebula.particleLifeSpan = 5
+        nebula.particleLifeSpanVariation = 2
+        nebula.particleVelocity = 0.05
+        nebula.particleVelocityVariation = 0.05
+        nebula.particleSize = 0.3
+        nebula.particleSizeVariation = 0.15
+        // Damping caps the speed the fields give the particles, so they swirl instead of flying off.
+        nebula.dampingFactor = 2
+        nebula.blendMode = .additive
+        nebula.isAffectedByPhysicsFields = true
+        nebula.isLightingEnabled = false
+        nebula.particleColorVariation = SCNVector4(0.08, 0.1, 0.2, 0)
+        nebula.propertyControllers = [.opacity: Self.fadeInOut(peak: 0.25)]
+        // Local: the particles ride on their layer, so turning the layer swirls the nebula
+        // and nothing drifts away from the core.
+        nebula.isLocal = true
+        pivot.addChildNode(nebulaLayer)
+        nebulaLayer.addParticleSystem(nebula)
+
+        // Fine dust in the same colours, so the shape reads even when the nebula is thin.
+        dust.particleImage = Self.glowImage
+        dust.emitterShape = SCNCylinder(radius: 2.2, height: 1.0)
+        dust.birthLocation = .volume
+        dust.birthRate = 160
+        dust.particleLifeSpan = 6
+        dust.particleLifeSpanVariation = 2
+        dust.particleVelocity = 0.02
+        dust.particleSize = 0.03
+        dust.particleSizeVariation = 0.02
+        dust.dampingFactor = 1.2
+        dust.blendMode = .additive
+        dust.isAffectedByPhysicsFields = true
+        dust.isLightingEnabled = false
+        dust.particleColorVariation = SCNVector4(0.1, 0.2, 0.3, 0)
+        dust.propertyControllers = [.opacity: Self.fadeInOut(peak: 0.15)]
+        dust.isLocal = true
+        pivot.addChildNode(dustLayer)
+        dustLayer.addParticleSystem(dust)
     }
 
-    private func buildRain() {
-        rain.particleImage = Self.dropImage
-        rain.birthRate = 0
-        rain.particleLifeSpan = 0.9
-        rain.particleLifeSpanVariation = 0.1
-        rain.emitterShape = SCNBox(width: 4.2, height: 0.05, length: 2.6, chamferRadius: 0)
-        rain.birthLocation = .volume
-        rain.emittingDirection = SCNVector3(0, -1, 0)
-        rain.spreadingAngle = 3
-        rain.particleVelocity = 5
-        rain.particleVelocityVariation = 0.8
-        rain.particleSize = 0.012
-        rain.stretchFactor = 0.07
-        rain.particleColor = NSColor(srgbRed: 0.78, green: 0.86, blue: 1, alpha: 0.6)
-        rain.particleDiesOnCollision = true
-        rain.blendMode = .alpha
-        rain.isLightingEnabled = false
-        let emitter = SCNNode()
-        emitter.position = SCNVector3(0, 2.2, 0)
-        emitter.addParticleSystem(rain)
-        rain.colliderNodes = ground.map { [$0] }
-        scene.rootNode.addChildNode(emitter)
+    private func buildSparks() {
+        sparks.particleImage = Self.glowImage
+        sparks.emitterShape = SCNSphere(radius: 0.12)
+        sparks.birthLocation = .surface
+        sparks.emittingDirection = SCNVector3(0, 1, 0)
+        sparks.spreadingAngle = 180
+        sparks.birthRate = 0
+        sparks.particleLifeSpan = 1.1
+        sparks.particleLifeSpanVariation = 0.4
+        sparks.particleVelocity = 2.2
+        sparks.particleVelocityVariation = 0.8
+        sparks.particleSize = 0.035
+        sparks.stretchFactor = 0.06
+        sparks.particleColor = NSColor(srgbRed: 0.75, green: 0.9, blue: 1, alpha: 1)
+        sparks.blendMode = .additive
+        sparks.isLightingEnabled = false
+        sparks.dampingFactor = 1.2
+        sparks.propertyControllers = [.opacity: Self.fadeInOut(peak: 0.05)]
+        core.addParticleSystem(sparks)
     }
 
-    private func buildBolt() {
-        let m = SCNMaterial()
-        m.lightingModel = .constant
-        m.diffuse.contents = NSColor(srgbRed: 0.9, green: 0.93, blue: 1, alpha: 1)
-        let glowMaterial = SCNMaterial()
-        glowMaterial.lightingModel = .constant
-        glowMaterial.diffuse.contents = NSColor(srgbRed: 0.6, green: 0.7, blue: 1, alpha: 0.35)
-        glowMaterial.blendMode = .add
-        glowMaterial.writesToDepthBuffer = false
-        let points: [SCNVector3] = [SCNVector3(0, 2.3, 0), SCNVector3(0.18, 1.8, 0), SCNVector3(-0.08, 1.45, 0),
-                                    SCNVector3(0.15, 0.95, 0), SCNVector3(-0.05, 0.55, 0), SCNVector3(0.06, 0.15, 0)]
-        for (a, b) in zip(points, points.dropFirst()) {
-            let d = SCNVector3(b.x - a.x, b.y - a.y, b.z - a.z)
-            let length = sqrt(d.x * d.x + d.y * d.y + d.z * d.z)
-            let seg = SCNNode(geometry: SCNCylinder(radius: 0.022, height: length))
-            seg.geometry?.materials = [m]
-            let glow = SCNNode(geometry: SCNCylinder(radius: 0.075, height: length))
-            glow.geometry?.materials = [glowMaterial]
-            seg.addChildNode(glow)
-            seg.position = SCNVector3((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2)
-            // Cylinders stand along y; tilt each one onto its segment.
-            seg.eulerAngles = SCNVector3(0, 0, -atan2(d.x, d.y))
-            bolt.addChildNode(seg)
-        }
-        bolt.opacity = 0
-        scene.rootNode.addChildNode(bolt)
+    private func buildFields() {
+        // Network traffic ripples the nebula.
+        turbulence.strength = 0
+        let t = SCNNode()
+        t.physicsField = turbulence
+        pivot.addChildNode(t)
     }
 
-    // MARK: Weather
+    // MARK: Load
 
     func apply(_ r: WeatherReading, animated: Bool) {
         guard r != current else { return }
-        let previous = current
         current = r
-        let condition = r.condition
-
-        SCNTransaction.begin()
-        SCNTransaction.animationDuration = animated ? 1.2 : 0
-
-        // Sky: blue when clear, warmer with heat, grey with clouds, dark in a storm. Eased in per frame.
-        let gloom = min(1, r.clouds * 0.7 + r.rain * 0.5 + (condition == .storm ? 0.4 : 0))
-        var skyColor = Self.mix(NSColor(srgbRed: 0.42, green: 0.68, blue: 0.95, alpha: 1),
-                                NSColor(srgbRed: 0.99, green: 0.76, blue: 0.48, alpha: 1), max(0, r.heat - 0.4) / 0.6 * 0.85)
-        skyColor = Self.mix(skyColor, NSColor(srgbRed: 0.52, green: 0.56, blue: 0.62, alpha: 1), gloom)
-        if condition == .storm { skyColor = Self.mix(skyColor, NSColor(srgbRed: 0.16, green: 0.18, blue: 0.26, alpha: 1), 0.7) }
-
-        // Sun: bigger, oranger and brighter with CPU load; hidden behind heavy clouds.
-        let heat = CGFloat(r.heat)
-        let sunColor = Self.mix(.systemYellow, NSColor(srgbRed: 1, green: 0.35, blue: 0.12, alpha: 1), r.heat)
-        sun.geometry?.firstMaterial?.diffuse.contents = sunColor
-        sun.opacity = CGFloat(1 - gloom * 0.75)
-        let s = 0.8 + heat * 0.6
-        sun.scale = SCNVector3(s, s, s)
-        sunHalo.geometry?.firstMaterial?.multiply.contents = sunColor
-        sunLight.light?.color = Self.mix(.white, NSColor(srgbRed: 1, green: 0.78, blue: 0.55, alpha: 1), r.heat)
-        sunLight.light?.intensity = 1300 * (1 - gloom * 0.7)
-        ambient.light?.intensity = 420 * (1 - gloom * 0.45)
-
-        // Clouds: more and darker with memory use, darker still with rain. They fade in and out per frame.
-        // Rain needs clouds to fall from, so rain brings its own clouds even with little memory in use.
-        let memoryClouds = Int((r.clouds * Double(Self.cloudCount)).rounded(.up)) + (r.heat > 0.4 ? 1 : 0)
-        let rainClouds = r.rain > 0.2 ? 3 + Int((r.rain * 4).rounded()) : 0
-        let shown = min(max(memoryClouds, rainClouds), Self.cloudCount)
-        cloudMaterial.diffuse.contents = Self.mix(.white, NSColor(srgbRed: 0.35, green: 0.37, blue: 0.42, alpha: 1),
-                                                  min(1, r.clouds * 0.5 + r.rain * 0.6 + (condition == .storm ? 0.3 : 0)))
-
-        // MacBook screen: cool blue when idle, through violet to hot red under load.
-        display.emission.contents = Self.mix(NSColor(srgbRed: 0.25, green: 0.55, blue: 1, alpha: 1),
-                                             NSColor(srgbRed: 1, green: 0.3, blue: 0.2, alpha: 1), r.heat)
-        SCNTransaction.commit()
-
-        // Rain from the disk, slanting in the wind; steam from a hot CPU.
-        rain.birthRate = CGFloat(r.rain * r.rain) * 1400
-        rain.particleVelocity = 4 + CGFloat(r.rain) * 3
-        rain.emittingDirection = SCNVector3(CGFloat(r.wind) * 0.45, -1, 0)
-        steam.birthRate = CGFloat(max(0, r.heat - 0.55) / 0.45) * 28
-
-        // Sun pulses faster when the CPU works hard.
-        if previous.map({ abs($0.heat - r.heat) > 0.05 }) ?? true {
-            sunHalo.removeAction(forKey: "pulse")
-            let period = 3.0 - 2.2 * r.heat
-            let grow = SCNAction.scale(to: 1 + heat * 0.35, duration: period / 2)
-            grow.timingMode = .easeInEaseOut
-            let shrink = SCNAction.scale(to: 1, duration: period / 2)
-            shrink.timingMode = .easeInEaseOut
-            sunHalo.runAction(.repeatForever(.sequence([grow, shrink])), forKey: "pulse")
-        }
-
-        // Trees sway with the wind.
-        if previous.map({ abs($0.wind - r.wind) > 0.05 }) ?? true {
-            for (i, t) in trees.enumerated() {
-                t.removeAction(forKey: "sway")
-                let amp = CGFloat(0.015 + r.wind * 0.16)
-                let period = 2.4 - r.wind * 1.2 + Double(i) * 0.13
-                let a = SCNAction.rotateTo(x: 0, y: 0, z: amp, duration: period / 2, usesShortestUnitArc: true)
-                a.timingMode = .easeInEaseOut
-                let b = SCNAction.rotateTo(x: 0, y: 0, z: -amp * 0.6, duration: period / 2, usesShortestUnitArc: true)
-                b.timingMode = .easeInEaseOut
-                t.runAction(.repeatForever(.sequence([a, b])), forKey: "sway")
-            }
-        }
-
-        let rgb = skyColor.usingColorSpace(.sRGB) ?? skyColor
         lock.lock()
-        targets = Targets(wind: r.wind, heat: r.heat, storm: condition == .storm,
-                          sky: SIMD3(Double(rgb.redComponent), Double(rgb.greenComponent), Double(rgb.blueComponent)),
-                          cloudsShown: shown)
+        targets = Targets(heat: r.heat, clouds: r.clouds, rain: r.rain, wind: r.wind, storm: r.condition == .storm)
         lock.unlock()
-        if !animated { scene.background.contents = skyColor }
+    }
+
+    /// Cold blue when idle, violet, then glowing orange and red under full load.
+    private static func temperature(_ heat: Double) -> SIMD3<Double> {
+        let stops: [SIMD3<Double>] = [SIMD3(0.25, 0.55, 1.0), SIMD3(0.55, 0.35, 1.0), SIMD3(0.95, 0.35, 0.75),
+                                      SIMD3(1.0, 0.55, 0.2), SIMD3(1.0, 0.25, 0.1)]
+        let x = min(max(heat, 0), 1) * Double(stops.count - 1)
+        let i = min(Int(x), stops.count - 2)
+        let t = x - Double(i)
+        return stops[i] + (stops[i + 1] - stops[i]) * t
+    }
+
+    private static func color(_ c: SIMD3<Double>, alpha: Double = 1) -> NSColor {
+        NSColor(srgbRed: c.x, green: c.y, blue: c.z, alpha: alpha)
     }
 
     // MARK: Per frame (render thread)
@@ -516,103 +305,86 @@ final class WeatherScene: NSObject, SCNSceneRendererDelegate {
         lock.unlock()
         let dt = min(time - (lastTime ?? time), 0.1)
         lastTime = time
-        // The first frame jumps straight to the targets; after that everything eases (time constant ~0.7 s).
-        let ease = hasRendered ? 1 - exp(-dt * 1.4) : 1
+        // The first frame jumps straight to the load; after that everything eases (time constant ~0.7 s).
+        let k = hasRendered ? 1 - exp(-dt * 1.4) : 1
         hasRendered = true
+        eased.heat += (t.heat - eased.heat) * k
+        eased.clouds += (t.clouds - eased.clouds) * k
+        eased.rain += (t.rain - eased.rain) * k
+        eased.wind += (t.wind - eased.wind) * k
+        let e = eased
 
-        // Sky, with a white-blue flash while lightning strikes.
-        sky += (t.sky - sky) * ease
-        var shown = sky
-        if time < flashUntil { shown = shown * 0.4 + SIMD3(0.75, 0.8, 0.95) * 0.6 }
-        scene.background.contents = NSColor(srgbRed: shown.x, green: shown.y, blue: shown.z, alpha: 1)
+        // Colour of the whole nebula; the dust runs a little cooler, the sparks a little whiter.
+        let hot = Self.temperature(e.heat)
+        // Added together, so keep each puff faint: dense regions glow on their own.
+        nebula.particleColor = Self.color(hot, alpha: 0.3)
+        dust.particleColor = Self.color(Self.temperature(max(0, e.heat - 0.2)), alpha: 0.9)
+        sparks.particleColor = Self.color(hot * 0.4 + SIMD3(0.6, 0.6, 0.6))
 
-        // Clouds drift with the wind, fade in or out as memory use changes, and fade at the edges
-        // instead of jumping back to the other side.
-        if cloudVisibility.count != clouds.count { cloudVisibility = Array(repeating: 0, count: clouds.count) }
-        let speed = 0.08 + t.wind * 1.4
-        let edge = Double(Self.cloudSpan) + 0.8
-        for (i, c) in clouds.enumerated() {
-            var p = c.position
-            p.x += CGFloat(speed * dt)
-            if p.x > edge { p.x = -edge }
-            c.position = p
-            cloudVisibility[i] += ((i < t.cloudsShown ? 1 : 0) - cloudVisibility[i]) * ease
-            let fade = min(1, (edge - abs(Double(p.x))) / 1.2)
-            c.opacity = CGFloat(0.95 * cloudVisibility[i] * max(0, fade))
+        // CPU swirls it, memory makes it dense, the network ripples it, the disk throws sparks.
+        spin += dt * (0.12 + e.heat * 1.4)
+        nebulaLayer.eulerAngles = SCNVector3(0, CGFloat(spin), 0)
+        dustLayer.eulerAngles = SCNVector3(0, CGFloat(spin * 0.55), 0)
+        nebula.birthRate = CGFloat(70 + e.clouds * 260)
+        nebula.particleSize = CGFloat(0.26 + e.clouds * 0.22)
+        dust.birthRate = CGFloat(120 + e.heat * 260)
+        turbulence.strength = CGFloat(e.wind * 1.2)
+        sparks.birthRate = CGFloat(e.rain * e.rain) * 300
+        sparks.particleVelocity = CGFloat(1.6 + e.rain * 2)
+
+        // The core beats: slowly and softly when idle, fast and bright under load.
+        beat += dt * (0.8 + e.heat * 3.5) * 2 * .pi
+        var glow = 0.75 + 0.25 * e.heat + 0.18 * (0.4 + e.heat) * sin(beat)
+
+        // In a storm the core flares every few seconds.
+        if t.storm {
+            if nextFlare == 0 { nextFlare = time + 0.8 }
+            if time >= nextFlare {
+                nextFlare = time + Double.random(in: 1.4...4)
+                flareUntil = time + 0.18
+            }
+        } else {
+            nextFlare = 0
         }
+        if time < flareUntil { glow += 1.6 }
 
-        // The MacBook's screen breathes faster and harder the busier the CPU.
-        display.emission.intensity = CGFloat(0.85 + 0.15 * t.heat * sin(time * (1.5 + 7 * t.heat)))
-
-        // Lightning every few seconds in a storm.
-        guard t.storm else {
-            nextFlash = 0
-            return
-        }
-        if nextFlash == 0 { nextFlash = time + 1 }
-        if time >= nextFlash {
-            nextFlash = time + Double.random(in: 1.5...4.5)
-            flashUntil = time + 0.12
-            flash()
-        }
-    }
-
-    private func flash() {
-        bolt.position = SCNVector3(CGFloat.random(in: -1.6...1.6), 0.1, CGFloat.random(in: -0.8...0.4))
-        bolt.eulerAngles = SCNVector3(0, CGFloat.random(in: 0...(.pi)), 0)
-        let on = SCNAction.fadeOpacity(to: 1, duration: 0.03)
-        let off = SCNAction.fadeOpacity(to: 0, duration: 0.12)
-        bolt.runAction(.sequence([on, .wait(duration: 0.08), off, .wait(duration: 0.06), on, .wait(duration: 0.05), off]))
-        let light = flashLight.light
-        flashLight.runAction(.sequence([
-            .customAction(duration: 0.02) { _, _ in light?.intensity = 2600 },
-            .wait(duration: 0.1),
-            .customAction(duration: 0.02) { _, _ in light?.intensity = 0 },
-            .wait(duration: 0.06),
-            .customAction(duration: 0.02) { _, _ in light?.intensity = 1800 },
-            .wait(duration: 0.06),
-            .customAction(duration: 0.02) { _, _ in light?.intensity = 0 },
-        ]))
+        let s = CGFloat(0.85 + 0.25 * glow)
+        core.scale = SCNVector3(s, s, s)
+        core.geometry?.firstMaterial?.emission.contents = Self.color(SIMD3(1, 1, 1) * 0.6 + hot * 0.4)
+        coreHalo.geometry?.firstMaterial?.multiply.contents = Self.color(hot * min(glow, 1.6) / 1.6)
+        coreHalo.scale = SCNVector3(s * 1.2, s * 1.2, 1)
+        coreLight.light?.color = Self.color(hot)
+        coreLight.light?.intensity = CGFloat(300 * glow)
     }
 
     // MARK: Helpers
 
-    private static func mix(_ a: NSColor, _ b: NSColor, _ t: Double) -> NSColor {
-        let t = CGFloat(min(max(t, 0), 1))
-        guard let a = a.usingColorSpace(.sRGB), let b = b.usingColorSpace(.sRGB) else { return a }
-        return NSColor(srgbRed: a.redComponent + (b.redComponent - a.redComponent) * t,
-                       green: a.greenComponent + (b.greenComponent - a.greenComponent) * t,
-                       blue: a.blueComponent + (b.blueComponent - a.blueComponent) * t, alpha: 1)
+    /// Particles fade in, glow, and fade out; `peak` is where they are fully visible (0...1 of their life).
+    private static func fadeInOut(peak: Double) -> SCNParticlePropertyController {
+        let a = CAKeyframeAnimation()
+        a.values = [0, 1, 0]
+        a.keyTimes = [0, NSNumber(value: max(peak, 0.01)), 1]
+        return SCNParticlePropertyController(animation: a)
     }
 
-    /// Soft radial glow around the sun.
-    private static let haloImage: NSImage = {
-        let size = NSSize(width: 128, height: 128)
-        return NSImage(size: size, flipped: false) { rect in
-            let g = NSGradient(colors: [NSColor(white: 1, alpha: 0.75), NSColor(white: 1, alpha: 0.18), NSColor(white: 1, alpha: 0)],
-                               atLocations: [0, 0.4, 1], colorSpace: .sRGB)
-            g?.draw(in: NSBezierPath(ovalIn: rect), relativeCenterPosition: .zero)
-            return true
+    /// A soft round glow, used for the core's halo and every particle: a Gaussian falloff drawn per pixel,
+    /// so overlapping puffs blend into a cloud without visible edges.
+    private static let glowImage: NSImage = {
+        let n = 64
+        var pixels = [UInt8](repeating: 0, count: n * n * 4)
+        for y in 0..<n {
+            for x in 0..<n {
+                let dx = (Double(x) + 0.5) / Double(n) * 2 - 1, dy = (Double(y) + 0.5) / Double(n) * 2 - 1
+                let a = UInt8(max(0, exp(-(dx * dx + dy * dy) * 4.5) - 0.011) * 255)
+                let i = (y * n + x) * 4
+                pixels[i] = a; pixels[i + 1] = a; pixels[i + 2] = a; pixels[i + 3] = a // premultiplied white
+            }
         }
-    }()
-
-    /// A soft puff of steam.
-    private static let puffImage: NSImage = {
-        let size = NSSize(width: 64, height: 64)
-        return NSImage(size: size, flipped: false) { rect in
-            let g = NSGradient(colors: [NSColor(white: 1, alpha: 0.9), NSColor(white: 1, alpha: 0)])
-            g?.draw(in: NSBezierPath(ovalIn: rect), relativeCenterPosition: .zero)
-            return true
-        }
-    }()
-
-    /// A raindrop: a white dot the particle system stretches along its fall.
-    private static let dropImage: NSImage = {
-        let size = NSSize(width: 16, height: 16)
-        return NSImage(size: size, flipped: false) { rect in
-            let g = NSGradient(colors: [.white, NSColor(white: 1, alpha: 0)])
-            g?.draw(in: NSBezierPath(ovalIn: rect), relativeCenterPosition: .zero)
-            return true
-        }
+        let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: n, pixelsHigh: n, bitsPerSample: 8, samplesPerPixel: 4,
+                                   hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: n * 4, bitsPerPixel: 32)!
+        pixels.withUnsafeBytes { src in rep.bitmapData!.update(from: src.bindMemory(to: UInt8.self).baseAddress!, count: n * n * 4) }
+        let image = NSImage(size: NSSize(width: n, height: n))
+        image.addRepresentation(rep)
+        return image
     }()
 }

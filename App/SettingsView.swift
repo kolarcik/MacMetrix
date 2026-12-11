@@ -73,7 +73,7 @@ struct SettingsView: View {
                     showWeather = on
                 })) {
                     Label("Digital Weather", systemImage: "cloud.sun")
-                    Text("Zátěž celého Macu jako počasí: procesor je slunce, paměť mraky, disk déšť a síť vítr. Po klepnutí se otevře animovaná 3D krajina.")
+                    Text("Zátěž celého Macu jako počasí ve stavové liště. Po klepnutí se otevře mlhovina částic: procesor ji rozžhaví a roztočí, paměť zhustí, disk z ní vystřeluje jiskry a síť ji čeří.")
                 }
                 Picker("Vzhled ukazatelů", selection: $style) {
                     ForEach(MenuBarStyle.allCases) { Text($0.title).tag($0) }

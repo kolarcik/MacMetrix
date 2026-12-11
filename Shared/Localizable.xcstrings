@@ -6726,18 +6726,18 @@
         }
       }
     },
-    "Bouřka" : {
+    "Supernova" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Storm"
+            "value" : "Supernova"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bouřka"
+            "value" : "Supernova"
           }
         }
       }
@@ -6806,66 +6806,66 @@
         }
       }
     },
-    "Déšť" : {
+    "Sprška jisker" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rain"
+            "value" : "Spark shower"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déšť"
+            "value" : "Sprška jisker"
           }
         }
       }
     },
-    "Déšť · disk" : {
+    "Jiskry · disk" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rain · disk"
+            "value" : "Sparks · disk"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déšť · disk"
+            "value" : "Jiskry · disk"
           }
         }
       }
     },
-    "Jasno" : {
+    "Tichá mlhovina" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clear"
+            "value" : "Calm nebula"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jasno"
+            "value" : "Tichá mlhovina"
           }
         }
       }
     },
-    "Liják" : {
+    "Jiskrová bouře" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Downpour"
+            "value" : "Spark storm"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liják"
+            "value" : "Jiskrová bouře"
           }
         }
       }
@@ -6886,34 +6886,34 @@
         }
       }
     },
-    "Mraky · paměť" : {
+    "Hustota · paměť" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clouds · memory"
+            "value" : "Density · memory"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mraky · paměť"
+            "value" : "Hustota · paměť"
           }
         }
       }
     },
-    "Mrholení" : {
+    "Jiskření" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drizzle"
+            "value" : "Glimmer"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mrholení"
+            "value" : "Jiskření"
           }
         }
       }
@@ -6950,18 +6950,18 @@
         }
       }
     },
-    "Polojasno" : {
+    "Mírný vír" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partly cloudy"
+            "value" : "Gentle swirl"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Polojasno"
+            "value" : "Mírný vír"
           }
         }
       }
@@ -6998,114 +6998,114 @@
         }
       }
     },
-    "Slunce · procesor" : {
+    "Žár · procesor" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sun · CPU"
+            "value" : "Heat · CPU"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slunce · procesor"
+            "value" : "Žár · procesor"
           }
         }
       }
     },
-    "Vedro" : {
+    "Žhnoucí jádro" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Heat"
+            "value" : "Glowing core"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vedro"
+            "value" : "Žhnoucí jádro"
           }
         }
       }
     },
-    "Vítr · síť" : {
+    "Vlnění · síť" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wind · network"
+            "value" : "Ripples · network"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vítr · síť"
+            "value" : "Vlnění · síť"
           }
         }
       }
     },
-    "Z čeho se počasí skládá" : {
+    "Z čeho se mlhovina skládá" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What makes the weather"
+            "value" : "What makes the nebula"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z čeho se počasí skládá"
+            "value" : "Z čeho se mlhovina skládá"
           }
         }
       }
     },
-    "Zataženo" : {
+    "Hustá mlhovina" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Overcast"
+            "value" : "Dense nebula"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zataženo"
+            "value" : "Hustá mlhovina"
           }
         }
       }
     },
-    "Zátěž celého Macu jako počasí: procesor je slunce, paměť mraky, disk déšť a síť vítr. Po klepnutí se otevře animovaná 3D krajina." : {
+    "Zátěž celého Macu jako počasí ve stavové liště. Po klepnutí se otevře mlhovina částic: procesor ji rozžhaví a roztočí, paměť zhustí, disk z ní vystřeluje jiskry a síť ji čeří." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The load of the whole Mac as weather: the CPU is the sun, memory the clouds, the disk the rain and the network the wind. Click it to open an animated 3D landscape."
+            "value" : "The load of the whole Mac as weather in the menu bar. Click it to open a nebula of particles: the CPU heats it up and spins it, memory makes it denser, the disk throws sparks out of it and the network ripples it."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zátěž celého Macu jako počasí: procesor je slunce, paměť mraky, disk déšť a síť vítr. Po klepnutí se otevře animovaná 3D krajina."
+            "value" : "Zátěž celého Macu jako počasí ve stavové liště. Po klepnutí se otevře mlhovina částic: procesor ji rozžhaví a roztočí, paměť zhustí, disk z ní vystřeluje jiskry a síť ji čeří."
           }
         }
       }
     },
-    "Průměr za posledních %lld s. Krajinou otočíš tažením myši." : {
+    "Průměr za posledních %lld s. Mlhovinou otočíš tažením myši." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Average of the last %lld s. Drag to turn the landscape."
+            "value" : "Average of the last %lld s. Drag to turn the nebula."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Průměr za posledních %lld s. Krajinou otočíš tažením myši."
+            "value" : "Průměr za posledních %lld s. Mlhovinou otočíš tažením myši."
           }
         }
       }

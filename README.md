@@ -60,8 +60,10 @@ system language (or the per-app language in *System Settings → General → Lan
 - **Digital Weather** (optional, *Settings*) – the load of the whole Mac as one weather icon in the
   menu bar: the CPU is the sun, used memory the clouds, disk activity the rain and network traffic
   the wind; a busy CPU with full memory or a busy disk makes a storm. Next to it the CPU
-  temperature (or load). Clicking it opens an animated 3D landscape – a MacBook on a floating
-  island – whose sky, sun, clouds, rain, trees and lightning follow the load.
+  temperature (or load). In the popover the states have abstract names (calm nebula, gentle swirl,
+  dense nebula, glimmer, spark shower, spark storm, glowing core, supernova). Clicking it opens an animated nebula of particles around a glowing core:
+  the CPU makes it swirl and turns it from cold blue to glowing orange, memory makes it denser,
+  the disk throws sparks out of the core and the network ripples it.
 - **Battery** (MacBook only) – charge, state and time remaining, system power draw, health,
   cycle count and battery temperature. On Macs without a battery the indicator is hidden.
 - **Desktop widgets** (small / medium / large) with the history of the last hour.

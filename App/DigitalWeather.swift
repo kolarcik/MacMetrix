@@ -1,7 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// "Digital Weather": the load of the Mac told as weather.
+/// "Digital Weather": the load of the Mac told as weather in the menu bar icon, and as the states of an
+/// abstract nebula (their names) in the popover.
 /// CPU is the sun's heat, used memory the clouds, disk activity the rain and network traffic the wind.
 /// A hot CPU together with heavy clouds or rain makes a storm.
 enum WeatherCondition: Int, CaseIterable {
@@ -20,16 +21,42 @@ enum WeatherCondition: Int, CaseIterable {
         }
     }
 
+    /// Symbol of the nebula state, for the popover. The menu bar icon keeps the weather `symbol`.
+    var nebulaSymbol: String {
+        switch self {
+        case .clear: "moon.stars"
+        case .partlyCloudy: "hurricane"
+        case .cloudy: "aqi.medium"
+        case .drizzle: "sparkle"
+        case .rain: "sparkles"
+        case .heavyRain: "burst"
+        case .heat: "flame"
+        case .storm: "rays"
+        }
+    }
+
+    /// Colour of the nebula state, matching the nebula's own colours.
+    var nebulaColor: Color {
+        switch self {
+        case .clear: Color(red: 0.3, green: 0.55, blue: 1)
+        case .partlyCloudy: Color(red: 0.55, green: 0.4, blue: 1)
+        case .cloudy: .purple
+        case .drizzle, .rain, .heavyRain: Color(red: 0.4, green: 0.75, blue: 1)
+        case .heat: .orange
+        case .storm: Color(red: 1, green: 0.35, blue: 0.15)
+        }
+    }
+
     var title: String {
         switch self {
-        case .clear: String(localized: "Jasno")
-        case .partlyCloudy: String(localized: "Polojasno")
-        case .cloudy: String(localized: "Zataženo")
-        case .drizzle: String(localized: "Mrholení")
-        case .rain: String(localized: "Déšť")
-        case .heavyRain: String(localized: "Liják")
-        case .heat: String(localized: "Vedro")
-        case .storm: String(localized: "Bouřka")
+        case .clear: String(localized: "Tichá mlhovina")
+        case .partlyCloudy: String(localized: "Mírný vír")
+        case .cloudy: String(localized: "Hustá mlhovina")
+        case .drizzle: String(localized: "Jiskření")
+        case .rain: String(localized: "Sprška jisker")
+        case .heavyRain: String(localized: "Jiskrová bouře")
+        case .heat: String(localized: "Žhnoucí jádro")
+        case .storm: String(localized: "Supernova")
         }
     }
 
