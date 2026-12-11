@@ -6725,6 +6725,390 @@
           }
         }
       }
+    },
+    "Bouřka" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storm"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bouřka"
+          }
+        }
+      }
+    },
+    "Digital Weather" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digital Weather"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digital Weather"
+          }
+        }
+      }
+    },
+    "Disk jede naplno." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The disk is working flat out."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disk jede naplno."
+          }
+        }
+      }
+    },
+    "Disk trochu pracuje." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The disk is a little busy."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disk trochu pracuje."
+          }
+        }
+      }
+    },
+    "Disk čte nebo zapisuje." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The disk is reading or writing."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disk čte nebo zapisuje."
+          }
+        }
+      }
+    },
+    "Déšť" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rain"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déšť"
+          }
+        }
+      }
+    },
+    "Déšť · disk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rain · disk"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déšť · disk"
+          }
+        }
+      }
+    },
+    "Jasno" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jasno"
+          }
+        }
+      }
+    },
+    "Liják" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downpour"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liják"
+          }
+        }
+      }
+    },
+    "Mac odpočívá." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Mac is resting."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac odpočívá."
+          }
+        }
+      }
+    },
+    "Mraky · paměť" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clouds · memory"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mraky · paměť"
+          }
+        }
+      }
+    },
+    "Mrholení" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drizzle"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mrholení"
+          }
+        }
+      }
+    },
+    "Mírná zátěž." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light load."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mírná zátěž."
+          }
+        }
+      }
+    },
+    "Paměť je hodně zaplněná." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memory is quite full."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paměť je hodně zaplněná."
+          }
+        }
+      }
+    },
+    "Polojasno" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partly cloudy"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polojasno"
+          }
+        }
+      }
+    },
+    "Procesor je vytížený a k tomu paměť nebo disk." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The CPU is busy, and so is memory or the disk."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procesor je vytížený a k tomu paměť nebo disk."
+          }
+        }
+      }
+    },
+    "Procesor je vytížený." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The CPU is busy."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procesor je vytížený."
+          }
+        }
+      }
+    },
+    "Slunce · procesor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sun · CPU"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slunce · procesor"
+          }
+        }
+      }
+    },
+    "Vedro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heat"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vedro"
+          }
+        }
+      }
+    },
+    "Vítr · síť" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wind · network"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vítr · síť"
+          }
+        }
+      }
+    },
+    "Z čeho se počasí skládá" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What makes the weather"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z čeho se počasí skládá"
+          }
+        }
+      }
+    },
+    "Zataženo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overcast"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zataženo"
+          }
+        }
+      }
+    },
+    "Zátěž celého Macu jako počasí: procesor je slunce, paměť mraky, disk déšť a síť vítr. Po klepnutí se otevře animovaná 3D krajina." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The load of the whole Mac as weather: the CPU is the sun, memory the clouds, the disk the rain and the network the wind. Click it to open an animated 3D landscape."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zátěž celého Macu jako počasí: procesor je slunce, paměť mraky, disk déšť a síť vítr. Po klepnutí se otevře animovaná 3D krajina."
+          }
+        }
+      }
+    },
+    "Průměr za posledních %lld s. Krajinou otočíš tažením myši." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average of the last %lld s. Drag to turn the landscape."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Průměr za posledních %lld s. Krajinou otočíš tažením myši."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

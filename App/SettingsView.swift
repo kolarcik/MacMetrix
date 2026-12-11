@@ -7,6 +7,7 @@ struct SettingsView: View {
     @AppStorage("menuBarStyle") private var style: MenuBarStyle = .stacked
     @AppStorage(MenuBarMetrics.key) private var metricsRaw = MenuBarMetrics.all
     @AppStorage(StatusImage.sparklineKey) private var showSparkline = false
+    @AppStorage(WeatherItem.key) private var showWeather = false
     @AppStorage(AppTheme.key) private var theme: AppTheme = .system
     @ObservedObject private var helper = PrivilegedHelper.shared
 
@@ -67,6 +68,13 @@ struct SettingsView: View {
                         Label(m.longTitle, systemImage: m.symbol)
                     }
                 }
+                Toggle(isOn: Binding(get: { showWeather }, set: { on in
+                    if HiddenBySystem.shared.weather { HiddenBySystem.shared.weather = false }
+                    showWeather = on
+                })) {
+                    Label("Digital Weather", systemImage: "cloud.sun")
+                    Text("Zátěž celého Macu jako počasí: procesor je slunce, paměť mraky, disk déšť a síť vítr. Po klepnutí se otevře animovaná 3D krajina.")
+                }
                 Picker("Vzhled ukazatelů", selection: $style) {
                     ForEach(MenuBarStyle.allCases) { Text($0.title).tag($0) }
                 }
@@ -78,7 +86,7 @@ struct SettingsView: View {
             } header: {
                 Text("Ukazatele ve stavové liště")
             } footer: {
-                Text(MenuBarMetrics.decode(metricsRaw).isEmpty
+                Text(MenuBarMetrics.decode(metricsRaw).isEmpty && !showWeather
                      ? String(localized: "Nic nevybráno – ve stavové liště bude jen ikona aplikace.")
                      : String(localized: "Pořadí ukazatelů změníš přetažením se stisknutým ⌘.")
                         + (Metric.available.contains(.battery)

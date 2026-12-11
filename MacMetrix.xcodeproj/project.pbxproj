@@ -10,6 +10,8 @@
 		07F2AC248833C905AC2EF853 /* PrivilegedHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = F08C12CBB263DEE4BCC677B8 /* PrivilegedHelper.swift */; };
 		D15C05A6E000000000000002 /* DiskUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15C05A6E000000000000001 /* DiskUsage.swift */; };
 		D15C05A6E000000000000004 /* DiskUsageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15C05A6E000000000000003 /* DiskUsageView.swift */; };
+		D15C05A6E000000000000006 /* DigitalWeather.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15C05A6E000000000000005 /* DigitalWeather.swift */; };
+		D15C05A6E000000000000008 /* WeatherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D15C05A6E000000000000007 /* WeatherView.swift */; };
 		08906065E40DE4891401FB2A /* DiskMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1F5EA4F939097DD16D0B7EC /* DiskMonitor.swift */; };
 		0962B5398A1276925BBCFDF7 /* PopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BD9BD0CE505FFEE77BF10EF /* PopoverView.swift */; };
 		218EAD16D63528D3206A1DFA /* MacMetrixWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CFA564C84568B3235BB6CE8 /* MacMetrixWidget.swift */; };
@@ -132,6 +134,8 @@
 		B17DC8FED32A30D493F1D080 /* SharedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedStore.swift; sourceTree = "<group>"; };
 		D15C05A6E000000000000001 /* DiskUsage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskUsage.swift; sourceTree = "<group>"; };
 		D15C05A6E000000000000003 /* DiskUsageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskUsageView.swift; sourceTree = "<group>"; };
+		D15C05A6E000000000000005 /* DigitalWeather.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DigitalWeather.swift; sourceTree = "<group>"; };
+		D15C05A6E000000000000007 /* WeatherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherView.swift; sourceTree = "<group>"; };
 		C1F5EA4F939097DD16D0B7EC /* DiskMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskMonitor.swift; sourceTree = "<group>"; };
 		CF6DE0A11BDD33EFCA035195 /* ProcReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcReader.swift; sourceTree = "<group>"; };
 		CFA138AAC6D8FF705182C1B1 /* MacMetrixWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MacMetrixWidget.entitlements; sourceTree = "<group>"; };
@@ -190,6 +194,8 @@
 				A4B7EF4FA70FDD53B1CB1CAE /* CreatorLogo.png */,
 				3816B23FB75B2B478874CE4F /* DiskCleanup.swift */,
 				C1F5EA4F939097DD16D0B7EC /* DiskMonitor.swift */,
+				D15C05A6E000000000000007 /* WeatherView.swift */,
+				D15C05A6E000000000000005 /* DigitalWeather.swift */,
 				D15C05A6E000000000000003 /* DiskUsageView.swift */,
 				D15C05A6E000000000000001 /* DiskUsage.swift */,
 				11F12CCA9F1F6745008C9790 /* Info.plist */,
@@ -380,6 +386,8 @@
 				37BB6F758E3886EBA1A0FD0E /* DemoMode.swift in Sources */,
 				399E2A51A786B2EF56A3378C /* DiskCleanup.swift in Sources */,
 				08906065E40DE4891401FB2A /* DiskMonitor.swift in Sources */,
+				D15C05A6E000000000000008 /* WeatherView.swift in Sources */,
+				D15C05A6E000000000000006 /* DigitalWeather.swift in Sources */,
 				D15C05A6E000000000000004 /* DiskUsageView.swift in Sources */,
 				D15C05A6E000000000000002 /* DiskUsage.swift in Sources */,
 				49A6CD107D17717DF0035FE5 /* HelperProtocol.swift in Sources */,

@@ -71,8 +71,11 @@ enum MenuBarMetrics {
     /// Also gives items hidden by macOS another chance to appear.
     static func restoreIfEmpty() {
         HiddenBySystem.shared.metrics.removeAll()
+        if HiddenBySystem.shared.weather { HiddenBySystem.shared.weather = false }
         let raw = UserDefaults.standard.string(forKey: key) ?? all
-        if decode(raw).isEmpty { UserDefaults.standard.set(all, forKey: key) }
+        if decode(raw).isEmpty && !UserDefaults.standard.bool(forKey: WeatherItem.key) {
+            UserDefaults.standard.set(all, forKey: key)
+        }
     }
 }
 
@@ -82,6 +85,7 @@ enum MenuBarMetrics {
 final class HiddenBySystem: ObservableObject {
     static let shared = HiddenBySystem()
     @Published var metrics: Set<Metric> = []
+    @Published var weather = false
 }
 
 /// Menu bar app: closing the last popover / window must never quit it.
@@ -124,6 +128,7 @@ struct MacMetrixApp: App {
     @AppStorage("menuBarStyle") private var style: MenuBarStyle = .stacked
     @AppStorage(MenuBarMetrics.key) private var metricsRaw = MenuBarMetrics.all
     @AppStorage(StatusImage.sparklineKey) private var showSparkline = false
+    @AppStorage(WeatherItem.key) private var showWeather = false
     @ObservedObject private var hiddenBySystem = HiddenBySystem.shared
 
     init() {
@@ -140,14 +145,15 @@ struct MacMetrixApp: App {
         metricItem(.ram)
         metricItem(.gpu)
         metricItem(.cpu)
+        weatherItem
 
-        // App icon only when no metric is selected, so the app stays reachable.
+        // App icon only when nothing else is in the menu bar, so the app stays reachable.
         // If the user ⌘-drags it out anyway, bring the metric items back instead of leaving nothing.
-        MenuBarExtra(isInserted: Binding(get: { MenuBarMetrics.decode(metricsRaw).isEmpty },
+        MenuBarExtra(isInserted: Binding(get: { MenuBarMetrics.decode(metricsRaw).isEmpty && !showWeather },
                                          set: { inserted in
                                              // SwiftUI also writes false when the item goes away because a metric
                                              // got selected – only react when the selection is still empty.
-                                             if !inserted, MenuBarMetrics.decode(metricsRaw).isEmpty {
+                                             if !inserted, MenuBarMetrics.decode(metricsRaw).isEmpty, !showWeather {
                                                  hiddenBySystem.metrics.removeAll()
                                                  metricsRaw = MenuBarMetrics.all
                                              }
@@ -189,6 +195,35 @@ struct MacMetrixApp: App {
 
     private var popover: some View {
         WhenVisible { PopoverView().environmentObject(store) }
+    }
+
+    /// Digital Weather: the whole Mac's load as one weather icon, left of the metrics.
+    private var weatherItem: some Scene {
+        MenuBarExtra(isInserted: Binding(
+            get: { showWeather && !hiddenBySystem.weather },
+            set: { on in
+                // Same as the metrics: only a ⌘-drag out unchecks it, macOS hiding it for lack of room doesn't.
+                if !on && !NSEvent.modifierFlags.contains(.command) {
+                    DispatchQueue.main.async {
+                        // Write only on a change: every write publishes and would update the scenes again.
+                        if UserDefaults.standard.bool(forKey: WeatherItem.key), !HiddenBySystem.shared.weather {
+                            HiddenBySystem.shared.weather = true
+                        }
+                    }
+                    return
+                }
+                // SwiftUI writes true back on every update while the item is in: writing (and so publishing)
+                // unconditionally would update the scenes again and loop forever.
+                if hiddenBySystem.weather { hiddenBySystem.weather = false }
+                if showWeather != on { showWeather = on }
+            })) {
+            WhenVisible { WeatherDetailView().environmentObject(store) }
+        } label: {
+            let reading = WeatherReading(history: store.history, current: store.current)
+            Image(nsImage: StatusImage.weather(reading))
+                .accessibilityLabel(reading.condition.title + ", " + reading.label)
+        }
+        .menuBarExtraStyle(.window)
     }
 
     private func metricItem(_ m: Metric) -> some Scene {

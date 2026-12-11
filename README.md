@@ -57,6 +57,11 @@ system language (or the per-app language in *System Settings → General → Lan
   taking most space inside them); double-click opens a folder, the context menu reveals an item
   in Finder or moves it to the Trash. For a whole volume, space the scan can't reach (the system
   volume, snapshots, protected folders) is shown as one tile.
+- **Digital Weather** (optional, *Settings*) – the load of the whole Mac as one weather icon in the
+  menu bar: the CPU is the sun, used memory the clouds, disk activity the rain and network traffic
+  the wind; a busy CPU with full memory or a busy disk makes a storm. Next to it the CPU
+  temperature (or load). Clicking it opens an animated 3D landscape – a MacBook on a floating
+  island – whose sky, sun, clouds, rain, trees and lightning follow the load.
 - **Battery** (MacBook only) – charge, state and time remaining, system power draw, health,
   cycle count and battery temperature. On Macs without a battery the indicator is hidden.
 - **Desktop widgets** (small / medium / large) with the history of the last hour.
