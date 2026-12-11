@@ -57,13 +57,13 @@ system language (or the per-app language in *System Settings → General → Lan
   taking most space inside them); double-click opens a folder, the context menu reveals an item
   in Finder or moves it to the Trash. For a whole volume, space the scan can't reach (the system
   volume, snapshots, protected folders) is shown as one tile.
-- **Digital Weather** (optional, *Settings*) – the load of the whole Mac as one weather icon in the
-  menu bar: the CPU is the sun, used memory the clouds, disk activity the rain and network traffic
-  the wind; a busy CPU with full memory or a busy disk makes a storm. Next to it the CPU
-  temperature (or load). In the popover the states have abstract names (calm nebula, gentle swirl,
-  dense nebula, glimmer, spark shower, spark storm, glowing core, supernova). Clicking it opens an animated nebula of particles around a glowing core:
-  the CPU makes it swirl and turns it from cold blue to glowing orange, memory makes it denser,
-  the disk throws sparks out of the core and the network ripples it.
+- **Digital Weather** (optional, *Settings*) – the load of the whole Mac as one symbol in the menu
+  bar, the state of an abstract nebula: calm nebula, gentle swirl, dense nebula (full memory),
+  glimmer / spark shower / spark storm (disk activity), glowing core (busy CPU) and supernova (busy
+  CPU with full memory or a busy disk). Next to it the CPU temperature (or load). Clicking it opens
+  an animated nebula of particles around a glowing core: the CPU makes it swirl and turns it from
+  cold blue to glowing orange, memory makes it denser, the disk throws sparks out of the core and
+  the network ripples it.
 - **Battery** (MacBook only) – charge, state and time remaining, system power draw, health,
   cycle count and battery temperature. On Macs without a battery the indicator is hidden.
 - **Desktop widgets** (small / medium / large) with the history of the last hour.

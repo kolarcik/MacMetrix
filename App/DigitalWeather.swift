@@ -1,27 +1,14 @@
 import AppKit
 import SwiftUI
 
-/// "Digital Weather": the load of the Mac told as weather in the menu bar icon, and as the states of an
-/// abstract nebula (their names) in the popover.
-/// CPU is the sun's heat, used memory the clouds, disk activity the rain and network traffic the wind.
-/// A hot CPU together with heavy clouds or rain makes a storm.
+/// "Digital Weather": the load of the Mac as the state of an abstract nebula, shown as one symbol in the
+/// menu bar and as an animated nebula in the popover. The cases are still named after the weather the
+/// feature started with: CPU is heat, used memory clouds (density), disk activity rain (sparks) and
+/// network traffic wind (ripples). A hot CPU together with full memory or a busy disk is a storm (supernova).
 enum WeatherCondition: Int, CaseIterable {
     case clear, partlyCloudy, cloudy, drizzle, rain, heavyRain, heat, storm
 
-    var symbol: String {
-        switch self {
-        case .clear: "sun.max"
-        case .partlyCloudy: "cloud.sun"
-        case .cloudy: "cloud"
-        case .drizzle: "cloud.drizzle"
-        case .rain: "cloud.rain"
-        case .heavyRain: "cloud.heavyrain"
-        case .heat: "sun.max.trianglebadge.exclamationmark"
-        case .storm: "cloud.bolt.rain"
-        }
-    }
-
-    /// Symbol of the nebula state, for the popover. The menu bar icon keeps the weather `symbol`.
+    /// Symbol of the nebula state, in the menu bar and the popover. All fit the icon's 22 pt symbol slot.
     var nebulaSymbol: String {
         switch self {
         case .clear: "moon.stars"
@@ -155,10 +142,10 @@ enum WeatherItem {
 }
 
 extension StatusImage {
-    /// Weather symbol with the CPU temperature (or load) after it. A template image, like the other items.
+    /// Nebula state symbol with the CPU temperature (or load) after it. A template image, like the other items.
     static func weather(_ r: WeatherReading) -> NSImage {
         let config = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
-        let symbol = NSImage(systemSymbolName: r.condition.symbol, accessibilityDescription: r.condition.title)?
+        let symbol = NSImage(systemSymbolName: r.condition.nebulaSymbol, accessibilityDescription: r.condition.title)?
             .withSymbolConfiguration(config) ?? NSImage()
         let font = NSFont.monospacedDigitSystemFont(ofSize: 12.5, weight: .medium)
         let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.black]

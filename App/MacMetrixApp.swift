@@ -197,7 +197,7 @@ struct MacMetrixApp: App {
         WhenVisible { PopoverView().environmentObject(store) }
     }
 
-    /// Digital Weather: the whole Mac's load as one weather icon, left of the metrics.
+    /// Digital Weather: the whole Mac's load as one nebula state symbol, left of the metrics.
     private var weatherItem: some Scene {
         MenuBarExtra(isInserted: Binding(
             get: { showWeather && !hiddenBySystem.weather },

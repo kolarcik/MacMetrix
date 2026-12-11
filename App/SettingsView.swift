@@ -72,8 +72,8 @@ struct SettingsView: View {
                     if HiddenBySystem.shared.weather { HiddenBySystem.shared.weather = false }
                     showWeather = on
                 })) {
-                    Label("Digital Weather", systemImage: "cloud.sun")
-                    Text("Zátěž celého Macu jako počasí ve stavové liště. Po klepnutí se otevře mlhovina částic: procesor ji rozžhaví a roztočí, paměť zhustí, disk z ní vystřeluje jiskry a síť ji čeří.")
+                    Label("Digital Weather", systemImage: "sparkles")
+                    Text("Zátěž celého Macu jako jeden symbol mlhoviny ve stavové liště. Po klepnutí se otevře mlhovina částic: procesor ji rozžhaví a roztočí, paměť zhustí, disk z ní vystřeluje jiskry a síť ji čeří.")
                 }
                 Picker("Vzhled ukazatelů", selection: $style) {
                     ForEach(MenuBarStyle.allCases) { Text($0.title).tag($0) }

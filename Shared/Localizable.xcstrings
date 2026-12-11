@@ -7078,18 +7078,18 @@
         }
       }
     },
-    "Zátěž celého Macu jako počasí ve stavové liště. Po klepnutí se otevře mlhovina částic: procesor ji rozžhaví a roztočí, paměť zhustí, disk z ní vystřeluje jiskry a síť ji čeří." : {
+    "Zátěž celého Macu jako jeden symbol mlhoviny ve stavové liště. Po klepnutí se otevře mlhovina částic: procesor ji rozžhaví a roztočí, paměť zhustí, disk z ní vystřeluje jiskry a síť ji čeří." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The load of the whole Mac as weather in the menu bar. Click it to open a nebula of particles: the CPU heats it up and spins it, memory makes it denser, the disk throws sparks out of it and the network ripples it."
+            "value" : "The load of the whole Mac as one nebula symbol in the menu bar. Click it to open a nebula of particles: the CPU heats it up and spins it, memory makes it denser, the disk throws sparks out of it and the network ripples it."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zátěž celého Macu jako počasí ve stavové liště. Po klepnutí se otevře mlhovina částic: procesor ji rozžhaví a roztočí, paměť zhustí, disk z ní vystřeluje jiskry a síť ji čeří."
+            "value" : "Zátěž celého Macu jako jeden symbol mlhoviny ve stavové liště. Po klepnutí se otevře mlhovina částic: procesor ji rozžhaví a roztočí, paměť zhustí, disk z ní vystřeluje jiskry a síť ji čeří."
           }
         }
       }
