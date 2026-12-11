@@ -197,6 +197,8 @@ final class DiskUsageModel: ObservableObject {
     /// Folders that couldn't be read (privacy protection, permissions).
     @Published private(set) var unreadable = 0
     @Published private(set) var duration: TimeInterval = 0
+    /// Why the last scan ended without a result (the folder couldn't be read).
+    @Published private(set) var failure: String?
     /// Bumped when the tree changes in place (an item moved to the Trash), so the treemap lays out again.
     @Published private(set) var revision = 0
 
@@ -214,6 +216,7 @@ final class DiskUsageModel: ObservableObject {
         scannedFiles = 0
         scannedBytes = 0
         unreadable = 0
+        failure = nil
         currentPath = target.url.path
         phase = .scanning
         let target = target
@@ -233,6 +236,9 @@ final class DiskUsageModel: ObservableObject {
                 guard let self, self.cancelFlag === flag else { return }
                 self.cancelFlag = nil
                 guard let root = result.root, !flag.cancelled else {
+                    if !flag.cancelled {
+                        self.failure = String(localized: "Složku „\(target.url.path)“ se nepodařilo přečíst.")
+                    }
                     self.phase = .idle
                     return
                 }
@@ -363,6 +369,22 @@ enum DiskScanner {
         var bytes: UInt64 = 0
         var lastReport = Date.distantPast
 
+        /// Finishes the innermost open folder and adds it to its parent (or makes it the root).
+        func closeFolder() {
+            guard let (node, folderFiles, kinds) = stack.popLast() else { return }
+            finish(node, files: folderFiles)
+            node.kind = kinds.dominant
+            if let parent = stack.indices.last {
+                stack[parent].kinds.add(kinds)
+                node.parent = stack[parent].node
+                stack[parent].node.children.append(node)
+                stack[parent].node.size += node.size
+                stack[parent].node.fileCount += node.fileCount
+            } else {
+                result.root = node
+            }
+        }
+
         while let entry = fts_read(fts) {
             if cancel.cancelled { return Result() }
             let e = entry.pointee
@@ -375,21 +397,13 @@ enum DiskScanner {
                 stack.append((node, [], KindBytes()))
 
             case FTS_DP:
-                guard let (node, folderFiles, kinds) = stack.popLast() else { break }
-                finish(node, files: folderFiles)
-                node.kind = kinds.dominant
-                if let parent = stack.indices.last {
-                    stack[parent].kinds.add(kinds)
-                    node.parent = stack[parent].node
-                    stack[parent].node.children.append(node)
-                    stack[parent].node.size += node.size
-                    stack[parent].node.fileCount += node.fileCount
-                } else {
-                    result.root = node
-                }
+                closeFolder()
 
             case FTS_DNR, FTS_ERR:
                 result.unreadable += 1
+                // A folder that turns out unreadable after its FTS_D comes back as FTS_DNR instead of FTS_DP:
+                // close it here, or every later entry lands in it and the root is never finished.
+                if stack.count == Int(e.fts_level) + 1 { closeFolder() }
 
             case FTS_F, FTS_SL, FTS_SLNONE, FTS_DEFAULT:
                 guard let st = e.fts_statp, !stack.isEmpty else { break }

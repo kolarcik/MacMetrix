@@ -7109,6 +7109,22 @@
           }
         }
       }
+    },
+    "Složku „%@“ se nepodařilo přečíst." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The folder “%@” couldn’t be read."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Složku „%@“ se nepodařilo přečíst."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

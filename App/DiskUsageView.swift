@@ -107,6 +107,10 @@ struct DiskUsageView: View {
                     .keyboardShortcut(.defaultAction)
             }
             .controlSize(.large)
+            if let failure = model.failure {
+                Label(failure, systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.orange)
+            }
             if !DiskUsageModel.hasFullDiskAccess {
                 fullDiskAccessNote
                     .frame(maxWidth: 520)
